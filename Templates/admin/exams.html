@@ -1,0 +1,37 @@
+{% extends 'admin/admin_base.html' %}
+{% block page_title %}Manage Exams{% endblock %}
+{% block admin_content %}
+<div class="admin-card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+        <h3>📝 Exams</h3>
+        <a href="{% url 'admin_add_exam' %}" class="btn btn-primary">+ Add New Exam</a>
+    </div>
+    {% if exams %}
+    <table class="data-table">
+        <thead><tr><th>ID</th><th>Category</th><th>Title</th><th>Duration</th><th>Questions</th><th>Dates</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+            {% for exam in exams %}
+            <tr>
+                <td>{{ exam.id }}</td>
+                <td>{{ exam.category.name }}</td>
+                <td><strong>{{ exam.title }}</strong></td>
+                <td>{{ exam.duration_minutes }} min</td>
+                <td>{{ exam.questions_to_display }}</td>
+                <td>{{ exam.start_date|date:"M d" }} - {{ exam.end_date|date:"M d" }}</td>
+                <td>{% if exam.is_active %}<span class="badge badge-active">Active</span>{% else %}<span class="badge" style="background: #6c757d;">Inactive</span>{% endif %}</td>
+                <td>
+                    <div class="action-btns">
+                        <a href="{% url 'admin_questions' exam.id %}" class="btn btn-primary btn-sm">Questions</a>
+                        <a href="{% url 'admin_edit_exam' exam.id %}" class="btn btn-warning btn-sm">Edit</a>
+                        <a href="{% url 'admin_delete_exam' exam.id %}" class="btn btn-danger btn-sm" onclick="return confirm('Delete?')">Delete</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="text-align: center; padding: 40px; color: #999;">No exams yet. Create one!</p>
+    {% endif %}
+</div>
+{% endblock %}

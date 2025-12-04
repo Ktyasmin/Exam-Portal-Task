@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}Exam Results{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="result-container">
+        <div class="result-header">
+            <h1>Exam Results</h1>
+            <div class="exam-id-display">
+                <strong>Exam ID:</strong> <span class="exam-id">{{ attempt.unique_exam_id }}</span>
+            </div>
+        </div>
+
+        <div class="result-summary">
+            <div class="summary-card">
+                <h3>{{ attempt.exam.title }}</h3>
+                <p class="category-name">Category: {{ attempt.exam.category.name }}</p>
+            </div>
+
+            <div class="score-display {% if passed %}score-pass{% else %}score-fail{% endif %}">
+                <div class="score-circle">
+                    <div class="score-value">{{ percentage }}%</div>
+                    <div class="score-label">Score</div>
+                </div>
+                <div class="score-details">
+                    <p><strong>Marks Obtained:</strong> {{ attempt.score }} / {{ attempt.total_marks }}</p>
+                    <p><strong>Status:</strong> 
+                        {% if passed %}
+                        <span class="badge badge-pass">PASSED</span>
+                        {% else %}
+                        <span class="badge badge-fail">FAILED</span>
+                        {% endif %}
+                    </p>
+                    <p><strong>Passing Marks:</strong> {{ attempt.exam.passing_marks }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="answer-review">
+            <h2>Answer Review</h2>
+            {% for answer in answers %}
+            <div class="review-card {% if answer.is_correct %}correct-answer{% else %}wrong-answer{% endif %}">
+                <div class="review-header">
+                    <span class="question-num">Question {{ forloop.counter }}</span>
+                    {% if answer.is_correct %}
+                    <span class="badge badge-correct">Correct</span>
+                    {% else %}
+                    <span class="badge badge-wrong">Wrong</span>
+                    {% endif %}
+                </div>
+                
+                <div class="review-question">
+                    <p><strong>{{ answer.question.question_text }}</strong></p>
+                    {% if answer.question.question_image %}
+                    <img src="{{ answer.question.question_image.url }}" alt="Question" class="review-image">
+                    {% endif %}
+                </div>
+
+                <div class="review-options">
+                    {% for option in answer.question.options.all %}
+                    <div class="review-option 
+                        {% if option.is_correct %}option-correct{% endif %}
+                        {% if answer.selected_option and answer.selected_option.id == option.id %}option-selected{% endif %}">
+                        
+                        {% if option.is_correct %}
+                        <span class="option-marker">✓ Correct Answer:</span>
+                        {% elif answer.selected_option and answer.selected_option.id == option.id %}
+                        <span class="option-marker">✗ Your Answer:</span>
+                        {% else %}
+                        <span class="option-marker">○</span>
+                        {% endif %}
+                        
+                        <span>{{ option.option_text }}</span>
+                        {% if option.option_image %}
+                        <img src="{{ option.option_image.url }}" alt="Option" class="option-image-small">
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="result-actions">
+            <a href="{% url 'index' %}" class="btn btn-primary">Back to Home</a>
+            <button onclick="window.print()" class="btn btn-secondary">Print Results</button>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Exam System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Welcome to Exam Portal</h1>
+        <p>Select a category to view available exams</p>
+    </div>
+
+    <!-- Search Box for Exam Results -->
+    <div class="search-section">
+        <h3>Search Your Exam Results</h3>
+        <form method="GET" action="{% url 'search_result' %}" class="search-form">
+            <input type="text" name="exam_id" placeholder="Enter Exam ID" class="search-input" value="{{ search_query }}">
+            <button type="submit" class="btn btn-search">Search</button>
+        </form>
+    </div>
+
+    <!-- Categories Grid -->
+    <div class="categories-grid">
+        {% for category in categories %}
+        <div class="category-card">
+            <h3>{{ category.name }}</h3>
+            <p>{{ category.description|truncatewords:15 }}</p>
+            <a href="{% url 'exam_list' category.id %}" class="btn btn-primary">View Exams</a>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+            <p>No categories available at the moment.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

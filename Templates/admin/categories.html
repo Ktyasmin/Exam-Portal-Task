@@ -1,0 +1,44 @@
+{% extends 'admin/admin_base.html' %}
+
+{% block page_title %}Manage Categories{% endblock %}
+
+{% block admin_content %}
+<div class="admin-card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+        <h3>📚 Categories/Subjects</h3>
+        <a href="{% url 'admin_add_category' %}" class="btn btn-primary">+ Add New Category</a>
+    </div>
+    
+    {% if categories %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Created</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for category in categories %}
+            <tr>
+                <td>{{ category.id }}</td>
+                <td><strong>{{ category.name }}</strong></td>
+                <td>{{ category.description|truncatewords:10 }}</td>
+                <td>{{ category.created_at|date:"M d, Y" }}</td>
+                <td>
+                    <div class="action-btns">
+                        <a href="{% url 'admin_edit_category' category.id %}" class="btn btn-warning btn-sm">Edit</a>
+                        <a href="{% url 'admin_delete_category' category.id %}" class="btn btn-danger btn-sm" onclick="return confirm('Delete this category?')">Delete</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="text-align: center; padding: 40px; color: #999;">No categories yet. Create one to get started!</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Take Exam - {{ attempt.exam.title }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="exam-header-section">
+        <div class="exam-info-bar">
+            <h2>{{ attempt.exam.title }}</h2>
+            <div class="timer" id="timer">
+                <strong>Time Remaining:</strong> <span id="time-display">{{ remaining_minutes }}:00</span>
+            </div>
+        </div>
+    </div>
+
+    <form method="POST" action="{% url 'submit_exam' attempt.id %}" id="exam-form">
+        {% csrf_token %}
+        
+        <div class="questions-container">
+            {% for answer in answers %}
+            <div class="question-card">
+                <div class="question-number">Question {{ forloop.counter }}</div>
+                <div class="question-content">
+                    <p class="question-text">{{ answer.question.question_text }}</p>
+                    {% if answer.question.question_image %}
+                    <img src="{{ answer.question.question_image.url }}" alt="Question Image" class="question-image">
+                    {% endif %}
+                </div>
+                
+                <div class="options-list">
+                    {% for option in answer.question.options.all %}
+                    <label class="option-label">
+                        <input type="radio" name="question_{{ answer.question.id }}" value="{{ option.id }}" required>
+                        <div class="option-content">
+                            {% if option.option_text %}
+                            <span>{{ option.option_text }}</span>
+                            {% endif %}
+                            {% if option.option_image %}
+                            <img src="{{ option.option_image.url }}" alt="Option Image" class="option-image">
+                            {% endif %}
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="exam-submit-section">
+            <button type="submit" class="btn btn-success btn-lg" onclick="return confirm('Are you sure you want to submit the exam?')">
+                Submit Exam
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Timer functionality
+    let remainingSeconds = {{ remaining_minutes }} * 60;
+    
+    function updateTimer() {
+        if (remainingSeconds <= 0) {
+            document.getElementById('exam-form').submit();
+            return;
+        }
+        
+        let minutes = Math.floor(remainingSeconds / 60);
+        let seconds = remainingSeconds % 60;
+        
+        document.getElementById('time-display').textContent = 
+            minutes.toString().padStart(2, '0') + ':' + seconds.toString().padStart(2, '0');
+        
+        if (remainingSeconds <= 60) {
+            document.getElementById('timer').style.color = 'red';
+        }
+        
+        remainingSeconds--;
+    }
+    
+    // Update timer every second
+    setInterval(updateTimer, 1000);
+    updateTimer();
+</script>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'admin/admin_base.html' %}
+{% block page_title %}Exam Attempts{% endblock %}
+{% block admin_content %}
+<div class="admin-card">
+    <h3>📈 All Exam Attempts</h3>
+    {% if attempts %}
+    <table class="data-table">
+        <thead><tr><th>Exam ID</th><th>Student</th><th>Exam</th><th>Category</th><th>Score</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody>
+            {% for attempt in attempts %}
+            <tr>
+                <td><code>{{ attempt.unique_exam_id }}</code></td>
+                <td>{{ attempt.user.username }}</td>
+                <td>{{ attempt.exam.title }}</td>
+                <td>{{ attempt.exam.category.name }}</td>
+                <td>{{ attempt.score }}/{{ attempt.total_marks }}</td>
+                <td>{% if attempt.is_completed %}<span class="badge {% if attempt.score >= attempt.exam.passing_marks %}badge-pass{% else %}badge-fail{% endif %}">{% if attempt.score >= attempt.exam.passing_marks %}Passed{% else %}Failed{% endif %}</span>{% else %}<span class="badge" style="background: #ffc107;">In Progress</span>{% endif %}</td>
+                <td>{{ attempt.start_time|date:"M d, Y H:i" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="text-align: center; padding: 40px; color: #999;">No exam attempts yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ category.name }} - Exams{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>📖 {{ category.name }}</h1>
+        <p>{{ category.description }}</p>
+        <a href="{% url 'user_dashboard' %}" class="btn btn-secondary">← Back to Dashboard</a>
+    </div>
+
+    <div style="background: white; padding: 25px; border-radius: 15px; margin-bottom: 30px; box-shadow: 0 5px 20px rgba(0,0,0,0.1);">
+        <h3 style="color: #667eea; margin-bottom: 15px;">📝 Available Exams</h3>
+        <p style="color: #666;">Select an exam below to start your test. Make sure you have enough time to complete it!</p>
+    </div>
+
+    <div class="exams-list">
+        {% for exam in exams %}
+        <div class="exam-card">
+            <div class="exam-header">
+                <h3>{{ exam.title }}</h3>
+                <span class="badge badge-active">Active Now</span>
+            </div>
+            <div class="exam-details">
+                <p>{{ exam.description }}</p>
+                <div class="exam-info">
+                    <div class="info-item">
+                        <strong>⏱️ Duration:</strong> {{ exam.duration_minutes }} minutes
+                    </div>
+                    <div class="info-item">
+                        <strong>❓ Questions:</strong> {{ exam.questions_to_display }}
+                    </div>
+                    <div class="info-item">
+                        <strong>✅ Passing Marks:</strong> {{ exam.passing_marks }}
+                    </div>
+                    <div class="info-item">
+                        <strong>📅 Available Until:</strong> {{ exam.end_date|date:"M d, Y H:i" }}
+                    </div>
+                </div>
+            </div>
+            <div class="exam-actions">
+                <a href="{% url 'start_exam' exam.id %}" class="btn btn-primary" style="font-size: 1.1rem;">🚀 Start Exam</a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+            <p style="font-size: 1.2rem;">⏰ No active exams available for this category at the moment.</p>
+            <p style="color: #999;">Please check back later or contact your administrator.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

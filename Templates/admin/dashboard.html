@@ -1,0 +1,79 @@
+{% extends 'admin/admin_base.html' %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block admin_content %}
+<div class="stats-grid">
+    <div class="stat-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+        <p>Total Categories</p>
+        <h3>{{ stats.total_categories }}</h3>
+    </div>
+    <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+        <p>Total Exams</p>
+        <h3>{{ stats.total_exams }}</h3>
+    </div>
+    <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+        <p>Total Questions</p>
+        <h3>{{ stats.total_questions }}</h3>
+    </div>
+    <div class="stat-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+        <p>Active Exams</p>
+        <h3>{{ stats.active_exams }}</h3>
+    </div>
+    <div class="stat-card" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+        <p>Total Attempts</p>
+        <h3>{{ stats.total_attempts }}</h3>
+    </div>
+</div>
+
+<div class="admin-card">
+    <h3 style="color: #333; margin-bottom: 20px;">📋 Recent Exam Attempts</h3>
+    
+    {% if recent_attempts %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Exam ID</th>
+                <th>Student</th>
+                <th>Exam</th>
+                <th>Score</th>
+                <th>Status</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for attempt in recent_attempts %}
+            <tr>
+                <td><code>{{ attempt.unique_exam_id }}</code></td>
+                <td>{{ attempt.user.username }}</td>
+                <td>{{ attempt.exam.title }}</td>
+                <td>{{ attempt.score }}/{{ attempt.total_marks }}</td>
+                <td>
+                    {% if attempt.is_completed %}
+                    <span class="badge {% if attempt.score >= attempt.exam.passing_marks %}badge-pass{% else %}badge-fail{% endif %}">
+                        {% if attempt.score >= attempt.exam.passing_marks %}Passed{% else %}Failed{% endif %}
+                    </span>
+                    {% else %}
+                    <span class="badge" style="background: #ffc107;">In Progress</span>
+                    {% endif %}
+                </td>
+                <td>{{ attempt.start_time|date:"M d, Y H:i" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="text-align: center; color: #999; padding: 40px;">No exam attempts yet</p>
+    {% endif %}
+</div>
+
+<div class="admin-card">
+    <h3 style="color: #333; margin-bottom: 20px;">🚀 Quick Actions</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+        <a href="{% url 'admin_add_category' %}" class="btn btn-primary">+ Add Category</a>
+        <a href="{% url 'admin_add_exam' %}" class="btn btn-primary">+ Add Exam</a>
+        <a href="{% url 'admin_categories' %}" class="btn btn-secondary">Manage Categories</a>
+        <a href="{% url 'admin_exams' %}" class="btn btn-secondary">Manage Exams</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Exam Portal{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+        <h1 style="color: white;">Welcome back, {{ user.username }}! 🎯</h1>
+        <p style="color: rgba(255,255,255,0.9); font-size: 1.2rem;">
+            Enroll in tests and analyze your performance
+        </p>
+    </div>
+
+    <!-- Search Box for Exam Results -->
+    <div class="search-section">
+        <h3>🔍 Search Your Exam Results</h3>
+        <form method="GET" action="{% url 'search_result' %}" class="search-form">
+            <input type="text" name="exam_id" placeholder="Enter Exam ID (e.g., A1B2C3D4)" class="search-input" value="{{ search_query }}">
+            <button type="submit" class="btn btn-search">Search</button>
+        </form>
+    </div>
+
+    <!-- Recent Attempts -->
+    {% if recent_attempts %}
+    <div style="background: white; padding: 25px; border-radius: 15px; margin-bottom: 30px; box-shadow: 0 5px 20px rgba(0,0,0,0.1);">
+        <h3 style="color: #667eea; margin-bottom: 20px;">📈 Your Recent Exams</h3>
+        <div style="display: grid; gap: 15px;">
+            {% for attempt in recent_attempts %}
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid {% if attempt.score >= attempt.exam.passing_marks %}#28a745{% else %}#dc3545{% endif %};">
+                <div>
+                    <strong style="color: #333;">{{ attempt.exam.title }}</strong>
+                    <p style="margin: 5px 0; color: #666; font-size: 0.9rem;">
+                        Exam ID: <code>{{ attempt.unique_exam_id }}</code> | 
+                        Score: {{ attempt.score }}/{{ attempt.total_marks }}
+                    </p>
+                </div>
+                <a href="{% url 'view_result' attempt.id %}" class="btn btn-primary" style="padding: 8px 16px;">View Details</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Categories Section -->
+    <div style="margin-bottom: 20px;">
+        <h2 style="color: #667eea; font-size: 2rem;">📚 Available Subjects</h2>
+        <p style="color: #666; font-size: 1.1rem;">Select a subject to view and enroll in available exams</p>
+    </div>
+
+    <div class="categories-grid">
+        {% for category in categories %}
+        <div class="category-card" style="border-top: 4px solid #667eea;">
+            <div style="font-size: 3rem; margin-bottom: 15px;">📖</div>
+            <h3>{{ category.name }}</h3>
+            <p>{{ category.description|truncatewords:15 }}</p>
+            <a href="{% url 'exam_list' category.id %}" class="btn btn-primary" style="margin-top: 15px;">
+                View Exams →
+            </a>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+            <p style="font-size: 1.2rem;">📭 No subjects available at the moment.</p>
+            <p style="color: #999;">Please check back later</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .search-section {
+        background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    }
+    
+    .search-section h3 {
+        color: white;
+        margin-bottom: 15px;
+    }
+    
+    .search-input {
+        flex: 1;
+        padding: 15px;
+        border: 2px solid rgba(255,255,255,0.3);
+        border-radius: 8px;
+        font-size: 16px;
+        background: rgba(255,255,255,0.95);
+    }
+</style>
+{% endblock %}
